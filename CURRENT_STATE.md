@@ -2901,3 +2901,49 @@ Obtain explicit owner approval for the exact CS-748-P0-A SQL in Report753 §20. 
 4. Resolve safe test-context conflict before effectful business testing.
 
 **Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A and effectful QA. **P0 NOT CLOSED.**
+
+
+---
+
+# LAST VERIFIED EVENT — LVE-2026-11-28-758
+
+**Date:** 2026-11-28 (Africa/Cairo)  
+**Report:** doc/Draft/Reprots/Report758_DAILY_CTO_RAWAEA_SECURITY_AND_VOUCHER_AUTHORIZATION_REVALIDATION_20261128.md  
+**Report commit:** 0ce01e765a045a9bb9bc3b612c507a59e41f6bc2  
+**Previous pinned event:** LVE-2026-11-27-755  
+**Reports reviewed but not previously pinned:** Report756 blob 97aeb94a38fd7fa22f70c5ce2d1175e2821e4c95; Report757 blob 54aad64aa4aed6fae4c9554143e1772e0c720a95  
+**Constitution:** rawaie-erp-New/main, blob 3a6b1e220af8509e314e94df76563bbc6f84910d, 19,916 characters / 310 lines, read in full after CURRENT_STATE.  
+**Operational repo:** erp-frontend/main, HEAD 095a344e20cafd768c88353c33ceecbc764a6cc4; compare from this HEAD to main identical, no company-1 diff.  
+**Governance HEAD before this pin:** 0ce01e765a045a9bb9bc3b612c507a59e41f6bc2.
+
+## LAST VERIFIED EVENT
+
+- CURRENT_STATE was read first, followed immediately by the complete permanent constitution. Reports756/757 were read and audited; their presence was confirmed while CURRENT_STATE still ended at LVE755. This pin closes that documentation gap.
+- Operational source remains unchanged at 095a344. Current blobs: main.html 00456494de918b36fc6792bef302319a9f65605d; core.js 2b2211a3f95049042e27a7b2ecbab3640a584942.
+- 35 company-1 script files were fetched and searched for targeted role_permissions, category, and stock-voucher consumer patterns. This is static pattern coverage, not functional testing or a complete dynamic-DML census.
+- SMART ERP fiilmooggumokxanwiyx is ACTIVE_HEALTHY; PostgreSQL 17.6.1.121; migrations=800; latest=20261119010201; Edge Functions=100.
+- Read-only SQL observed 2026-11-28 21:25–21:31 UTC:
+  - public.role_permissions: RLS=true/FORCE=false; PUBLIC ALL policy Allow all for all, USING/WITH CHECK true; anon/authenticated effective SELECT/INSERT/UPDATE/DELETE=true, TRUNCATE=false; direct ACL also contains REFERENCES/TRIGGER/MAINTAIN; 21 rows/3 role IDs/3 active users in those roles; no current wildcard row. The live profile and permission functions consume role_permissions; no direct table consumer appeared in the 35 source files.
+  - public.categories: RLS=true/FORCE=false; PUBLIC ALL policy Allow all for all; anon/authenticated effective SELECT/INSERT/UPDATE/DELETE=true, TRUNCATE=false; 5 categories and 34 linked items; items.category_id FK is ON DELETE SET NULL. Direct readers: main.html, sales/order-taker.html, sales/telesales.html, warehouse/data.html. Writes use save-category Edge v6, but public DML bypasses that validation path.
+  - public stock_vouchers currently has 0 rows and 0 Draft records.
+  - 190/190 public base tables have RLS enabled; exactly two PUBLIC ALL/true policies were found by the targeted catalog query: categories and role_permissions.
+  - 19 RLS policies reference current_user_has_effective_permission.
+- Security Advisor current observation 2026-11-28 21:31 UTC: 24 RLS-enabled/no-policy INFO; 1 SECURITY DEFINER view ERROR; 4 anon SECURITY DEFINER WARN; 142 authenticated SECURITY DEFINER WARN; 1 leaked-password-protection WARN. Performance Advisor: 251 unindexed FK INFO, 66 auth_rls_initplan WARN, 119 unused index INFO, 18 multiple permissive policy WARN, 8 duplicate index WARN. Health Advisor empty. These are lints, not counts of proven exploitable vulnerabilities.
+- v_finance_employee_directory is SECURITY DEFINER, but anon SELECT=false; its definition scopes to current_user_company_id and finance/finance_manager/hr permission or the user's own auth_id. No bypass was confirmed; further review remains open.
+- The two public storefront SECURITY DEFINER functions return public catalog/order-status projections using storefront key; two other anon warnings are RETURNS trigger functions attached to stock_vouchers. Their direct RPC invocability was not tested and is not assumed.
+- Stock Voucher review found authorization gaps in create/delete/complete and an additional cancel-stock-voucher v4 / cancel_manual_stock_voucher_atomic path omitted from Report757. cancel core checks active company user and Draft status but does not scope source/creator/role/branch. create/delete/complete/cancel were not invoked. update_manual_stock_voucher_atomic and create_branch_receipt_request_atomic have stronger role/branch guards.
+- 24h logs: 7 PostgREST timeout-manager records across four timestamp clusters, without request-path correlation; 149 edge_logs, 57 realtime_logs, 48 postgres_logs, 11 auth_logs, 9 auth_audit_logs, 7 postgrest_logs, 3 function_logs, 2 function_edge_logs. The sampled edge logs had no 4xx/5xx. Realtime messages were informational, including no-active-subscription/tenant shutdown; no event delivery was proven. Publication supabase_realtime contains 100 tables; stock_vouchers included, categories not included.
+- Deployment artifact and Pages HEAD parity remain UNVERIFIED. Browser connector lacked originating browser context; web open and container download did not retrieve the artifact. Branch protection API returned 403, so protection state is UNKNOWN.
+- No DDL/DML/ACL/RLS write, business RPC, Edge deployment, Cloudflare deployment, QA fixture, stock/finance posting, balance update, or business-data effect occurred.
+- CS-748-P0-A remains PREPARED / NOT APPROVED / NOT APPLIED. Categories is a separate P0 Change Set candidate CS-758-P0-B, not included in CS-748-P0-A. Default ACL remains separate. Stock Voucher authorization is an additional P2 Change Set candidate.
+- Report757's voucher review did not include cancel-stock-voucher; its coverage is incomplete for that path. The earlier advisor parser in this run initially read the nested response incorrectly; the raw response was re-read and the correct nonzero counts above were recorded.
+
+## Next checkpoint
+
+1. Obtain explicit owner approval or rejection for exact CS-748-P0-A SQL in Report758 §20.
+2. Until approval, continue read-only work only; do not change role_permissions ACL/RLS.
+3. Keep CS-758-P0-B categories, default ACL, and Stock Voucher authorization as separate Change Sets with separate evidence and approval.
+4. After approval, apply only the approved role_permissions scope and verify ACL/policy/profile without modifying permission rows, users, roles, categories, or business balances.
+5. Keep deployment/runtime/E2E and business effects UNVERIFIED until an authenticated, safe, non-effectful validation path is available.
+
+**Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A, CS-758-P0-B, voucher authorization changes, and effectful Production QA without their separate approvals/safe context. P0 remains OPEN.
