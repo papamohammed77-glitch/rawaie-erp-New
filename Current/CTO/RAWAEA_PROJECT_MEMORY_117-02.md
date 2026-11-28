@@ -1879,3 +1879,21 @@ Recover and reconcile the five deployed stock-voucher Edge source files into ope
 - Cloudflare artifact, authenticated Browser E2E, Realtime delivery/latency, full UX and competitive benchmark remain UNKNOWN/UNVERIFIED. Parent main.html fetch returned SHA but empty content; core.js blob remains `2b2211a3f95049042e27a7b2ecbab3640a584942`.
 - QA governance conflict: Constitution §6.4 vs current owner protocol §§19/25.E/25.F. Protective action: no effectful Production test and no new staging; read-only work only until a permitted existing isolated context or explicit resolution.
 - Next: obtain explicit approval for the exact CS-748-P0-A SQL in Report753; then apply only that table-scoped change and verify ACL/policy/profile grants. Keep default ACL/categories separate.
+
+
+---
+
+## LVE-2026-11-28-758 — RAWAEA P0 ACL, categories exposure, Stock Voucher authorization
+
+- CURRENT_STATE pinned LVE758 in commit f3a5044a6b8dcc04fa6dc23475369ba9086ee759; detailed report Report758_DAILY_CTO_RAWAEA_SECURITY_AND_VOUCHER_AUTHORIZATION_REVALIDATION_20261128.md, report commit 0ce01e765a045a9bb9bc3b612c507a59e41f6bc2.
+- Constitution re-read in full: blob 3a6b1e220af8509e314e94df76563bbc6f84910d. Operational erp-frontend/main remains 095a344e20cafd768c88353c33ceecbc764a6cc4; no company-1 diff since that baseline.
+- Report756/757 existed in governance HEAD but were not pinned in CURRENT_STATE; LVE758 reconciles this.
+- role_permissions P0 remains open: RLS=true/FORCE=false, PUBLIC ALL true policy, anon/authenticated effective SELECT/INSERT/UPDATE/DELETE, 21 rows/3 role IDs/3 active members, no current wildcard. Live profile/permission functions consume role_permissions. CS-748-P0-A remains NOT APPROVED/NOT APPLIED.
+- categories was historically tracked as P1; LVE758 raises it to P0 under current owner priority rules because anon/authenticated have direct CRUD under PUBLIC ALL, 5 categories link to 34 items, and items.category_id is ON DELETE SET NULL. Direct readers: main.html, sales/order-taker.html, sales/telesales.html, warehouse/data.html. Writes via save-category v6 are service_role/auth/company checked, but public direct DML bypasses the Edge guard. CS-758-P0-B is a separate unapproved Change Set.
+- Stock Voucher auth: create/delete/complete paths have role/ownership gaps; additionally cancel-stock-voucher v4 and cancel_manual_stock_voucher_atomic were omitted from Report757. Cancel core checks active company user and Draft status but not source/creator/role/branch. stock_vouchers currently has 0 rows. No endpoint was called.
+- update_manual_stock_voucher_atomic and create_branch_receipt_request_atomic have stronger auth/role/branch checks. save-transfer-voucher is treasury, not stock transfer. The retired runtime harness returns 410.
+- Supabase ACTIVE_HEALTHY, PostgreSQL 17.6.1.121, 800 migrations (latest 20261119010201), 100 Edge Functions. 190/190 public base tables RLS-enabled; two PUBLIC ALL/true policies: categories and role_permissions.
+- Current Advisor counts: Security 24 RLS-no-policy INFO, 1 security-definer view ERROR, 4 anon security-definer WARN, 142 authenticated security-definer WARN, 1 leaked-password-protection WARN. Performance 251 unindexed FKs, 66 auth_rls_initplan, 119 unused indexes, 18 multiple permissive policy, 8 duplicate indexes. Health empty. Lints are not exploit counts.
+- 24h logs: 7 PostgREST timeout-manager records without request correlation; 57 Realtime logs mostly idle shutdown/no active subscriptions; publication contains 100 tables, stock_vouchers included, categories not. No event-delivery/latency proof.
+- Browser context, Cloudflare artifact parity, authenticated E2E, UX journeys, business posting E2E and benchmark remain UNKNOWN/UNVERIFIED. No Production writes, DDL/DML/ACL/RLS changes, Edge deploy, QA fixtures, postings, or business-data effects.
+- Next owner decision remains exact CS-748-P0-A only. Categories, default ACL, and Stock Voucher authorization require separate Change Sets and approvals. Read-only/documentation readiness only.
