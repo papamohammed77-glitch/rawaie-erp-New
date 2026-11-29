@@ -1897,3 +1897,23 @@ Recover and reconcile the five deployed stock-voucher Edge source files into ope
 - 24h logs: 7 PostgREST timeout-manager records without request correlation; 57 Realtime logs mostly idle shutdown/no active subscriptions; publication contains 100 tables, stock_vouchers included, categories not. No event-delivery/latency proof.
 - Browser context, Cloudflare artifact parity, authenticated E2E, UX journeys, business posting E2E and benchmark remain UNKNOWN/UNVERIFIED. No Production writes, DDL/DML/ACL/RLS changes, Edge deploy, QA fixtures, postings, or business-data effects.
 - Next owner decision remains exact CS-748-P0-A only. Categories, default ACL, and Stock Voucher authorization require separate Change Sets and approvals. Read-only/documentation readiness only.
+
+
+---
+
+## LVE-2026-11-29-759 — RAWAEA security gate revalidation, branch protection and voucher authorization
+
+- Daily review report: \`doc/Draft/Reprots/Report759_DAILY_CTO_RAWAEA_SECURITY_GATE_REVALIDATION_20261129.md\`; report commit \`8bcc03e5d50bfb6975e3379d18fcd73694fbb66c\`; blob \`8dde517aee27d8ba5a53efaf7fbce47560f94431\`.
+- CURRENT_STATE prior to LVE759 pin: blob \`4aa2dbe45a42a85550cca91be8a259ba9b2ddd34\`, 305,563 characters / 2,950 lines. Permanent constitution blob \`3a6b1e220af8509e314e94df76563bbc6f84910d\`, 19,916 characters / 310 lines, retrieved fully.
+- Operational repo \`erp-frontend/main\` HEAD remains \`095a344e20cafd768c88353c33ceecbc764a6cc4\`; compare unchanged, no company-1 source diff.
+- Current Supabase observation: 2026-11-29 20:30:30.480668 UTC; SMART ERP ACTIVE_HEALTHY; PostgreSQL 17.6.1.121; 800 migrations (latest \`20261119010201\`); 100 active Edge Functions.
+- Reconfirmed P0: \`public.role_permissions\` and \`public.categories\` both have direct anon/authenticated broad privileges plus PUBLIC ALL/true policy. \`role_permissions\` has 21 rows/3 role IDs/0 wildcard; categories 5 rows/34 linked items; \`items.category_id\` FK ON DELETE SET NULL. 190/190 public base tables RLS enabled; 19 policies use effective permission helper; two targeted open ALL/true policies.
+- Current table ACLs: anon/authenticated direct grants include MAINTAIN; TRUNCATE false for these two existing tables; no column-level ACL and no PUBLIC ACL grantee; no memberships for anon/authenticated. Default ACL remains broad: postgres owner defaults exclude TRUNCATE; supabase_admin defaults include TRUNCATE.
+- Advisors refreshed: security 24 RLS-no-policy INFO, 1 security-definer view ERROR, 4 anon security-definer WARN, 142 authenticated security-definer WARN, 1 leaked-password protection WARN; performance 251 unindexed FK, 66 auth_rls_initplan, 119 unused indexes, 18 multiple permissive policies, 8 duplicate indexes; health empty.
+- Branch metadata API now confirms \`protected=false\`, \`protection.enabled=false\`, required checks enforcement off for both operational and governance main. Report758's branch protection UNKNOWN is superseded; the protection endpoint still returns 403, but branch metadata is direct evidence.
+- Voucher authorization review remains P2 source/catalog-only: create/delete/complete/cancel gaps; send/receive posting paths retain role/warehouse guards. \`stock_vouchers\` has 0 rows; no endpoint or business RPC invoked.
+- Publication has 100 tables; \`stock_vouchers\` included, \`categories\` not. Core RW_Realtime supports INSERT/UPDATE, debounce and reconciliation; no event delivery/reconnect/latency test.
+- Logs 24h: 17 postgres, 2 edge, 1 postgrest; no timeout match in the sampled postgrest window. Sparse sample does not prove operational health.
+- Cloudflare artifact/runtime, authenticated Browser E2E, business effects, UX/field testing, forecasting accuracy and competitive benchmark remain UNKNOWN/UNVERIFIED.
+- No DDL/DML/ACL/RLS change, business RPC, posting, fixture, Edge deployment, Cloudflare deployment, or business-data effect.
+- CS-748-P0-A remains NOT APPROVED/NOT APPLIED. Categories, Default ACL, voucher authorization and branch protection remain separate Change Sets. Next priority remains explicit owner approval/rejection of exact CS-748-P0-A SQL.
