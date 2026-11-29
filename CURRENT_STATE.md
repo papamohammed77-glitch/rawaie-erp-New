@@ -2947,3 +2947,44 @@ Obtain explicit owner approval for the exact CS-748-P0-A SQL in Report753 §20. 
 5. Keep deployment/runtime/E2E and business effects UNVERIFIED until an authenticated, safe, non-effectful validation path is available.
 
 **Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A, CS-758-P0-B, voucher authorization changes, and effectful Production QA without their separate approvals/safe context. P0 remains OPEN.
+
+
+---
+
+LAST VERIFIED EVENT — LVE-2026-11-29-759
+
+**Date:** 2026-11-29 (Africa/Cairo)  
+**Report:** doc/Draft/Reprots/Report759_DAILY_CTO_RAWAEA_SECURITY_GATE_REVALIDATION_20261129.md  
+**Report commit:** 8bcc03e5d50bfb6975e3379d18fcd73694fbb66c  
+**Report blob:** 8dde517aee27d8ba5a53efaf7fbce47560f94431  
+**Previous pinned event:** LVE-2026-11-28-758  
+**CURRENT_STATE before this pin:** blob 4aa2dbe45a42a85550cca91be8a259ba9b2ddd34 / 305,563 characters / 2,950 lines  
+**Permanent Constitution:** blob 3a6b1e220af8509e314e94df76563bbc6f84910d / 19,916 characters / 310 lines; retrieved in full  
+**Operational repo:** erp-frontend/main / HEAD 095a344e20cafd768c88353c33ceecbc764a6cc4; compare unchanged, no company-1 diff  
+**Governance memory update:** commit 452be70c99e3404db84ea9b4038c4f03fdb97c3e
+
+## LAST VERIFIED EVENT
+
+- CURRENT_STATE was retrieved in full first; the permanent constitution was retrieved in full immediately after.
+- Reports755–758 were restored and reviewed. Report759 records today's revalidation.
+- SMART ERP read-only snapshot: 2026-11-29 20:30:30.480668 UTC; ACTIVE_HEALTHY; PostgreSQL 17.6.1.121; 800 migrations/latest 20261119010201; 100 active Edge Functions.
+- role_permissions P0 remains OPEN: PUBLIC ALL/true policy and direct anon/authenticated privileges, 21 rows, 3 role IDs, no wildcard. CS-748-P0-A NOT APPROVED/NOT APPLIED.
+- categories P0 remains OPEN: PUBLIC ALL/true policy and direct anon/authenticated CRUD, 5 rows/34 linked items; items.category_id ON DELETE SET NULL. CS-758-P0-B separate/not approved.
+- Default ACL remains broad and separate: postgres owner defaults do not include TRUNCATE; supabase_admin defaults include TRUNCATE.
+- Stock Voucher authorization gaps remain P2 source/catalog-only; create/delete/complete/cancel were not invoked; stock_vouchers currently 0 rows. SEND/RECEIVE guards were observed in source.
+- Advisor counts refreshed; 24 RLS-no-policy INFO, 1 SECURITY DEFINER view ERROR, 4 anon SECURITY DEFINER WARN, 142 authenticated SECURITY DEFINER WARN, 1 leaked-password WARN; performance 251 unindexed FK, 66 auth_rls_initplan, 119 unused indexes, 18 multiple policies, 8 duplicate indexes; health empty.
+- Current branch metadata API confirms protected=false/protection.enabled=false/required checks off for both operational and governance main. Report758's branch protection UNKNOWN is superseded.
+- Publication contains 100 tables; stock_vouchers included, categories not. Core RW_Realtime INSERT/UPDATE only; no event delivery/reconnect/latency proof.
+- Current log sample (24h): 17 postgres, 2 edge, 1 postgrest; no timeout message matched in the sampled postgrest window; sample sparse.
+- Cloudflare artifact/runtime, authenticated Browser E2E, business effects, UX, field testing, forecasting and benchmark remain UNKNOWN/UNVERIFIED.
+- No DDL/DML/ACL/RLS change, business RPC, posting, QA fixture, Edge deployment, Cloudflare deployment, or business-data effect.
+
+## Next checkpoint
+
+1. Obtain explicit owner approval or rejection for exact CS-748-P0-A SQL in Report759 §20.
+2. Until approval, read-only work only; do not change role_permissions ACL/RLS.
+3. Keep categories, Default ACL, voucher authorization and branch protection as separate Change Sets.
+4. After approval, apply only the approved role_permissions scope and verify ACL/policy/profile without modifying permission rows, users, roles, categories or business balances.
+5. Deployment/runtime/E2E and business effects remain UNVERIFIED until safe authenticated evidence is available.
+
+**Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A, CS-758-P0-B, Default ACL, voucher authorization, branch protection changes and effectful Production QA without separate approvals/safe context. P0 remains OPEN.
