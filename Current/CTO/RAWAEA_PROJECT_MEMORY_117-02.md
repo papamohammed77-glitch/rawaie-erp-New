@@ -1917,3 +1917,36 @@ Recover and reconcile the five deployed stock-voucher Edge source files into ope
 - Cloudflare artifact/runtime, authenticated Browser E2E, business effects, UX/field testing, forecasting accuracy and competitive benchmark remain UNKNOWN/UNVERIFIED.
 - No DDL/DML/ACL/RLS change, business RPC, posting, fixture, Edge deployment, Cloudflare deployment, or business-data effect.
 - CS-748-P0-A remains NOT APPROVED/NOT APPLIED. Categories, Default ACL, voucher authorization and branch protection remain separate Change Sets. Next priority remains explicit owner approval/rejection of exact CS-748-P0-A SQL.
+
+
+---
+
+## LVE-2026-11-29-759 — Memory continuity catch-up
+
+- Report759: doc/Draft/Reprots/Report759_DAILY_CTO_RAWAEA_SECURITY_GATE_REVALIDATION_20261129.md; commit 8bcc03e5d50bfb6975e3379d18fcd73694fbb66c; blob 8dde517aee27d8ba5a53efaf7fbce47560f94431.
+- CURRENT_STATE had already pinned LVE759, but this memory file still ended at LVE758. This entry reconciles that gap.
+- Operational erp-frontend/main remained 095a344e20cafd768c88353c33ceecbc764a6cc4 with no company-1 diff; the only later commit was CountFlow/company-2 documentation, excluded from RAWAEA.
+- SMART ERP remained ACTIVE_HEALTHY, PostgreSQL 17.6.1.121, 800 migrations/latest 20261119010201, 100 Edge Functions.
+- role_permissions and categories remained P0 open with PUBLIC ALL/true policy and direct anon/authenticated broad grants; default ACL remained separate. CS-748-P0-A and CS-758-P0-B were not approved/applied.
+- Branch API confirmed protected=false and required checks enforcement off for both main branches. Stock Voucher authorization remained P2 source/catalog-only. Deployment, authenticated E2E, Realtime delivery, business effects and benchmark remained UNKNOWN/UNVERIFIED.
+- No Production writes, ACL/RLS changes, business RPC, fixtures, posting, Edge deployment or Cloudflare deployment occurred.
+
+## LVE-2026-11-30-760 — RAWAEA P0 permission, source-of-truth and Realtime revalidation
+
+- Report760: doc/Draft/Reprots/Report760_DAILY_CTO_RAWAEA_P0_PERMISSION_AND_REALTIME_REVALIDATION_20261130.md; report commit 858a09b9f0fc92ab0d5551bbf1adbb5d973db625; report blob 298624dc22eb2d6728f5d2b977c2092f9b55a1f8.
+- CURRENT_STATE pinned LVE760 in commit 4f9c640c08fb4941b3261b768227e222205df299; new blob 3eeed09e5a58b8c2d3a4d095d1698ab1db295077.
+- CURRENT_STATE was read fully before the complete permanent constitution; constitution blob remains 3a6b1e220af8509e314e94df76563bbc6f84910d.
+- Operational erp-frontend/main remains 095a344e20cafd768c88353c33ceecbc764a6cc4; no company-1 diff. Latest operational commit touches CountFlow/company-2 documentation only; CountFlow remains a separate project and is excluded from RAWAEA scope.
+- GitHub Branch API confirms protected=false/protection.enabled=false and no rulesets for operational main and governance main; required status checks enforcement is off.
+- SMART ERP fiilmooggumokxanwiyx remains ACTIVE_HEALTHY, PostgreSQL 17.6.1.121, 800 migrations/latest 20261119010201, 100 active Edge Functions. Public base tables=190; RLS enabled=190; FORCE RLS=11.
+- role_permissions P0 remains OPEN: one PUBLIC ALL/true policy, explicit anon/authenticated SELECT/INSERT/UPDATE/DELETE/REFERENCES/TRIGGER/MAINTAIN grants, TRUNCATE=false, 21 rows/3 roles/0 wildcard. The profile function merges users.permissions + roles.permissions + role_permissions.
+- New P1 source-of-truth divergence: save-role Edge v9 updates roles.permissions/users.permissions but does not synchronize role_permissions; no sync trigger exists. Current role_permissions rows add permissions to active أمين مخزن and مدير عام roles beyond the other two arrays. Intent is UNKNOWN; do not delete or rewrite rows without a business decision. This is separate from CS-748-P0-A.
+- categories P0 remains OPEN: PUBLIC ALL/true policy and direct anon/authenticated CRUD/MAINTAIN; 5 rows/34 linked items. order-taker and telesales category reads lack company_id filters; categories is absent from supabase_realtime publication. save-category v6 uses JWT/company checks but direct table DML bypasses it.
+- Default ACL remains separate P1: postgres future-table defaults grant broad privileges without TRUNCATE; supabase_admin defaults include TRUNCATE.
+- Security Advisor: 24 RLS/no-policy INFO, 1 SECURITY DEFINER view (severity label CRITICAL today vs ERROR in prior report), 4 anon SECURITY DEFINER WARN, 142 authenticated SECURITY DEFINER WARN, leaked-password warning. Performance: 251 unindexed FKs, 66 auth_rls_initplan, 119 unused indexes, 18 multiple permissive policies, 8 duplicate indexes. Findings are not proven exploit counts.
+- Stock Voucher P2 remains source/catalog-only: stock_vouchers=0 rows; create-stock-voucher v14 manually validates Bearer while verify_jwt=false; send v20, receive v22, complete v4, cancel v4 active/verify_jwt=true. Cancel core lacks role/source/creator/branch guard; complete has explicit permission check for SupplierReturn only. No endpoint/RPC invoked.
+- Realtime: Core RW_Realtime handles INSERT/UPDATE with debounce/reconciliation, not DELETE; main.html contains 13 direct channel constructions outside the engine, plus direct voucher subscriptions in warehouse/warehouse.html and warehouse/vouchers.html. Some subscriptions lack company filters; some tables are service_role-only in RLS. categories is not published. No live event delivery/latency proof.
+- Eight source files and nine Edge Functions were inspected; this is targeted coverage, not full application/consumer census. Cloudflare artifact, authenticated Browser E2E, business E2E, field UX, forecasting and competitive benchmark remain UNKNOWN/UNVERIFIED.
+- No DDL/DML/ACL/RLS changes, business RPC, exploit, QA fixture, Edge deployment, Cloudflare deployment, stock/cash/journal/ledger/custody effect. Existing daily automation remains enabled on its DAILY Africa/Cairo schedule; no schedule change.
+- Next owner decision remains exact CS-748-P0-A from Report753 §20. Until explicit approval: read-only/documentation only. Keep CS-758-P0-B, default ACL, permission-source divergence, branch protection, and voucher authorization separate.
+- Readiness: READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for ACL/RLS/DDL, deployments and effectful QA without their specific approvals/safe context. P0 remains OPEN.
