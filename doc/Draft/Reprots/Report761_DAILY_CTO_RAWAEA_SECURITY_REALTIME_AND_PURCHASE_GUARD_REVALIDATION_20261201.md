@@ -117,6 +117,15 @@
 - SECURITY DEFINER view هو \`v_finance_employee_directory\`: owner postgres، security_invoker=false، لكن anon SELECT=false؛ تعريفه يقيّد الصفوف بالشركة وصلاحية finance/finance_manager/hr أو سجل المستخدم نفسه. لا يوجد bypass مثبت.
 - تحذيرات anon الأربعة تشمل دالتي storefront عامتين ودالتي trigger. trigger functions لا تُستدعى كـRPC عاديًا؛ لم يُنفذ اختبار استغلال. تحذيرات 142 دالة authenticated ليست 142 ثغرة مثبتة.
 
+
+### 2.7 سجلات التشغيل — نافذة 24 ساعة
+
+- النافذة: 2026-11-30T19:48:19Z إلى 2026-12-01T19:48:19Z.
+- إجمالي السجلات: 145؛ edge_logs=68، postgres_logs=22، realtime_logs=21، pgbouncer_logs=10، auth_logs=7، function_logs=6، postgrest_logs=4، function_edge_logs=4، auth_audit_logs=2، storage_logs=1.
+- لم تظهر رسائل Edge error/failed/timeout في مرشح الأخطاء المستخدم.
+- ظهرت 4 رسائل PostgREST من timeout manager، ورسالتا pgbouncer idle timeout، ورسالة Realtime connection initialization/disconnected تحتوي query_timeout؛ لا تتضمن السجلات request-path correlation كافيًا لتحديد عملية تطبيقية أو سبب جذري.
+- أحدث سجل في النافذة كان 2026-12-01T12:19:09Z؛ عدم وجود سجلات بعده لا يثبت عدم النشاط أو سلامة Runtime.
+
 ## 3. CONFIRMED — Realtime والتكامل
 
 - \`RW_Realtime\` في core.js يستخدم company context، ويطبّق debounce وreconciliation دوريًا: الافتراضي 60 ثانية والحد الأدنى 15 ثانية.
