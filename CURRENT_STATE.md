@@ -3035,3 +3035,70 @@ LAST VERIFIED EVENT — LVE-2026-11-29-759
 4. Do not perform effectful Production QA or create a new Staging environment.
 
 **Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A, CS-758-P0-B, default ACL, voucher authorization changes, deployments, and effectful QA without their separate approvals/safe context. **P0 remains OPEN.**
+
+
+---
+
+## LVE-2026-12-01-761 — إعادة تحقق CTO للصلاحيات والمزامنة ومسارات الشراء
+
+**LAST VERIFIED EVENT:** LVE-2026-12-01-761  
+**Checkpoint:** RAWAEA-P0-ROLE-PERMISSIONS-20261201  
+**Previous checkpoint:** RAWAEA-P0-ROLE-PERMISSIONS-20261130  
+**وقت المراجعة:** 2026-12-01، Africa/Cairo  
+**الحكم:** READY WITH LIMITATIONS للأعمال القرائية والتوثيقية؛ BLOCKED لأي تغيير Production أو اختبار ذي أثر قبل موافقة المالك.
+
+### مراجع القراءة
+- تمت قراءة CURRENT_STATE كاملًا حتى نهاية الملف قبل هذا التحديث؛ كان SHA السابق 3eeed09e5a58b8c2d3a4d095d1698ab1db295077 وعدد الأسطر 3038.
+- تمت قراءة الدستور التشغيلي الدائم كاملًا؛ SHA 3a6b1e220af8509e314e94df76563bbc6f84910d، 310 أسطر.
+- تمت مراجعة Report760 وReport759 وReport735 وReport733 وReport732 وReport731.
+- التقرير الحالي: doc/Draft/Reprots/Report761_DAILY_CTO_RAWAEA_SECURITY_REALTIME_AND_PURCHASE_GUARD_REVALIDATION_20261201.md، commit 24d7845e58fcc3dca5271a9043f859a62acd7944، blob da932c52c69c9268de0a0eb7f5a2d5df96887b53.
+
+### GitHub / Source
+- operational repo papamohammed77-glitch/erp-frontend، default branch main، latest HEAD 095a344e20cafd768c88353c33ceecbc764a6cc4.
+- آخر code HEAD المعروف b48e384319436e22a2464b6d3749c3e0069f7b14. المقارنة إلى 095a أظهرت تغييرًا واحدًا فقط في companies/company-2/Counting/CURRENT_STATE.md؛ لا company-1 diff جديد. هذا أثر CountFlow قديم وخارج نطاق RAWAEA، ولا يُستخدم هدفًا لتطوير الشركة-1.
+- Combined Status وPR workflow runs على HEAD الحالي فارغان. Branch protection=false وغياب rulesets كانا مثبتين في LVE760 بتاريخ 2026-11-30؛ لم تتوفر أداة مستقلة لإعادة استعلام Branch Protection اليوم.
+- أعيد جلب Parent main.html blob 00456494de918b36fc6792bef302319a9f65605d، Core 2b2211a3f95049042e27a7b2ecbab3640a584942، Buyer 387a26c9ef43818430f88f8af143f785aada188f، وملفات app/warehouse/sales ذات الصلة. لا تغييرات تشغيلية نُفذت.
+
+### Supabase Production
+- SMART ERP ref fiilmooggumokxanwiyx، region eu-west-1، status ACTIVE_HEALTHY.
+- 800 migrations، آخر ledger version 20261119010201؛ 100 Edge Functions.
+- RLS enabled على 190/190 public base tables، FORCE RLS على 11؛ 19 policies تعتمد current_user_has_effective_permission.
+- Security Advisor عند 2026-12-01T19:59:59Z: 24 RLS/no-policy INFO، و1 SECURITY DEFINER view ERROR، و4 anon SECURITY DEFINER WARN، و142 authenticated SECURITY DEFINER WARN، و1 leaked-password-protection WARN.
+- Performance Advisor: 251 unindexed FKs، 66 auth_rls_initplan، 119 unused indexes، 18 multiple permissive policies، 8 duplicate indexes. Health Advisor بلا findings.
+- أحدث Edge versions ذات الصلة: save-role v9، save-category v6، create-stock-voucher v14، send v20، receive v22، complete v4، cancel v4، save-purchase-order v44، receive-purchase v18.
+- save-role وsave-category منشوران لكن لا توجد ملفات مطابقة لهما في Git main؛ مصدر النشر غير قابل لإعادة الإنتاج من المستودع وحده.
+
+### P0 — role_permissions وcategories ما زالا مفتوحين
+- public.role_permissions: RLS true وPUBLIC ALL policy بـUSING/WITH CHECK true؛ anon/authenticated يملكان SELECT/INSERT/UPDATE/DELETE، ولا يوجد company_id أو trigger. الجدول يحوي 21 صفًا لثلاثة أدوار نشطة. لا يوجد wildcard حاليًا، لكن helper يفسر * كصلاحية شاملة.
+- get_my_effective_profile يدمج users.permissions وroles.permissions وrole_permissions؛ 19 policy تستخدم helper. save-role v9 لا يزامن role_permissions، والصفوف الحالية تضيف صلاحيات فعلية غير موجودة في مصفوفات roles/users.
+- public.categories: PUBLIC ALL policy وdirect CRUD لـanon/authenticated؛ 5 صفوف و34 item links، وجميع صفوف الفئات الحالية لشركة واحدة. لا trigger. FK items.category_id يستخدم ON DELETE SET NULL. order-taker/telesales يقرآن دون company_id filter. categories غير منشورة في supabase_realtime.
+- لا استغلال ولا DML ولا تعديل صلاحيات تم. CS-748-P0-A وCS-758-P0-B لم يحصلا على موافقة تطبيق جديدة.
+
+### Default ACL / Realtime / Stock Voucher
+- default ACL لـsupabase_admin يمنح anon/authenticated TRUNCATE على الجداول العامة المستقبلية؛ default ACL لـpostgres لا يمنحهما TRUNCATE. لم يتغير ACL.
+- RW_Realtime في core.js يستهلك INSERT/UPDATE فقط، reconcile افتراضي 60 ثانية والحد الأدنى 15 ثانية. Parent main.html يحوي 13 channel مباشرًا، مع قناتين مباشرتين في warehouse/vouchers. توجد اشتراكات على جداول غير منشورة أو RLS service_role-only؛ categories غير منشورة. لا event delivery/reconnect/latency test.
+- stock_vouchers يحوي صفر صفوف. cancel core يتحقق من المستخدم النشط وDraft فقط، دون role/source/creator/branch scope. complete يفرض قيودًا خاصة بـSupplierReturn، لكن لا يظهر عقد role/branch عام مماثل لباقي الأنواع. لا اختبار ولا تعديل.
+
+### Procurement / Business Effects
+- إعدادات الشراء: EGP، require_request_approval=true، require_inventory_on_invoice=true، require_invoice_before_payment=true، require_receiving_before_invoice=false.
+- Buyer-specific PO invoice create/update guards موجودة في Production؛ Parent CREATE_INVOICE ما زال يستخدم generic purchase_create_invoice_atomic_v2 ولا يمر عبر Buyer guard. Draft لا يرحّل، وpurchase_post_invoice_atomic يفرض الاستلام قبل الترحيل.
+- Parent savePO يولد operation_id جديدًا لكل استدعاء؛ retry بعد نتيجة شبكة غير مؤكدة لا يضمن استخدام المفتاح نفسه.
+- receive_purchase_atomic يرحّل المخزون وJournal وSupplier Ledger عند الاستلام الفعلي. سجل PO-20260928 الحالي Received بقيمة 700 EGP دون فاتورة مرتبطة، مع Dr124/Cr211 ورصيد دائن للمورد 700. AP أم GRNI وتوقيت ترحيل المحاسب ما زالا قرارًا للمالك.
+- لا توجد حاليًا QMP SupplierCredit invoice؛ المسار موجود في الكود/DB دون E2E.
+
+### Logs / Runtime
+- نافذة logs: 2026-11-30T19:48:19Z إلى 2026-12-01T19:48:19Z، إجمالي 145 سجلًا: edge 68، postgres 22، realtime 21، pgbouncer 10، auth 7، function 6، postgrest 4، function_edge 4، auth_audit 2، storage 1.
+- 4 رسائل PostgREST timeout-manager، ورسالتا pgbouncer idle timeout، ورسالة Realtime initialization/disconnected؛ لا request-path correlation كافٍ. لا Edge error ظاهر في مرشح الأخطاء. أحدث سجل 2026-12-01T12:19:09Z.
+- Cloudflare artifact/build lineage وBrowser Runtime غير متاحين؛ لا authenticated E2E ولا Staging ولا fixtures. كل ذلك UNVERIFIED/UNKNOWN.
+
+### ما تم وما لم يتم
+- تم: قراءة الوثائق كاملة، إعادة جلب ملفات المصدر المحددة، فحص ACL/RLS/default ACL/policies/functions/triggers/publication، فحص 9 Edge functions، فحص سجلات 24 ساعة، وتحديث تقرير CTO.
+- لم يتم: أي DDL/DML/ACL/RLS أو Edge/Cloudflare deploy أو RPC أعمال أو تغيير كود أو بيانات QA أو حركة مخزنية/مالية.
+- لم يُنفذ Benchmark رسمي اليوم؛ لا دعوى تنافسية. لم تُختبر رحلات المستخدم/UX/Responsive أو التنبؤ ودقة BI.
+
+### Readiness / Blockers / Next Step
+- READY WITH LIMITATIONS للتحليل والتوثيق فقط.
+- BLOCKED لتطبيق CS-748-P0-A بسبب موافقة المالك المحددة؛ وكذلك CS-758-P0-B وDefault ACL وVoucher authorization وقرار AP/GRNI.
+- الخطوة التالية الوحيدة: اعتماد/رفض المالك لـCS-748-P0-A كما هو موثق في التقارير السابقة؛ لا يُضم إليه أي تغيير آخر.
+- لا تغيير في جدول المراجعة اليومية، ولا فروع أو مشاريع أو بنية موازية.
+
