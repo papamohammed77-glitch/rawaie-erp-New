@@ -1950,3 +1950,23 @@ Recover and reconcile the five deployed stock-voucher Edge source files into ope
 - No DDL/DML/ACL/RLS changes, business RPC, exploit, QA fixture, Edge deployment, Cloudflare deployment, stock/cash/journal/ledger/custody effect. Existing daily automation remains enabled on its DAILY Africa/Cairo schedule; no schedule change.
 - Next owner decision remains exact CS-748-P0-A from Report753 §20. Until explicit approval: read-only/documentation only. Keep CS-758-P0-B, default ACL, permission-source divergence, branch protection, and voucher authorization separate.
 - Readiness: READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for ACL/RLS/DDL, deployments and effectful QA without their specific approvals/safe context. P0 remains OPEN.
+
+
+---
+
+## LVE-2026-12-01-761 — Daily CTO evidence update
+
+- Latest checkpoint: RAWAEA-P0-ROLE-PERMISSIONS-20261201; previous LVE760 remains the last checkpoint before this read-only revalidation.
+- Reconfirmed Production P0: public.role_permissions still has PUBLIC ALL true policy and anon/authenticated direct CRUD; 21 rows across 3 roles; no company_id/trigger; 19 RLS policies consume current_user_has_effective_permission; get_my_effective_profile merges users/roles/role_permissions; save-role v9 does not synchronize role_permissions and its deployed source is not tracked in Git main.
+- Reconfirmed Production P0: public.categories still has PUBLIC ALL true policy and anon/authenticated direct CRUD; 5 rows/34 item links currently all in one company; no trigger; items.category_id FK uses ON DELETE SET NULL; order-taker/telesales category queries omit company_id; save-category v6 is not tracked in Git main; categories is absent from supabase_realtime.
+- Reconfirmed default ACL: supabase_admin default grants TRUNCATE to anon/authenticated for future public tables; postgres default does not grant TRUNCATE to those roles.
+- Realtime: Core accepts INSERT/UPDATE, reconcile 60s/min 15s; 13 direct channels in Parent plus direct channels in warehouse/vouchers. Some subscribed tables are unpublished or service_role-only, so event delivery is not established. No cross-device/reconnect/latency test.
+- Stock Voucher: stock_vouchers currently 0 rows. cancel core lacks role/source/creator/branch scope; complete applies SupplierReturn-specific checks but no general equivalent for other types. No invocation or data write.
+- Procurement: Buyer-specific PO invoice guards exist in Production, but Parent CREATE_INVOICE still uses the generic create path. Parent savePO generates a new operation_id per call, so uncertain retries are not guaranteed idempotent. receive_purchase_atomic posts stock and Journal/Supplier Ledger at actual receipt; AP versus GRNI and accountant posting policy remain owner decisions.
+- 24h logs (2026-11-30T19:48:19Z to 2026-12-01T19:48:19Z): 145 records; 4 PostgREST timeout-manager messages, 2 pgbouncer idle timeouts, 1 Realtime initialization/disconnected message; no Edge errors in the error filter. Latest log 2026-12-01T12:19:09Z.
+- No code/DB/ACL/RLS/Edge/Cloudflare changes, no QA fixtures, no stock or financial posting, and no E2E were performed. Deployment artifact and authenticated Runtime remain UNVERIFIED.
+- CountFlow artifacts under companies/company-2/Counting in the operational repo are not RAWAEA company-1 scope and must not become a development target; CountFlow remains a separate project.
+- Report: doc/Draft/Reprots/Report761_DAILY_CTO_RAWAEA_SECURITY_REALTIME_AND_PURCHASE_GUARD_REVALIDATION_20261201.md (commit 24d7845e58fcc3dca5271a9043f859a62acd7944).
+- CURRENT_STATE now records LVE761 (commit 03cb9dc0be4f6c2c6298f618ebe742b653875bb4).
+- Next step remains owner approval/rejection of the already defined CS-748-P0-A only. CS-758-P0-B, Default ACL, Voucher authorization, and AP/GRNI remain separate and unapproved.
+
