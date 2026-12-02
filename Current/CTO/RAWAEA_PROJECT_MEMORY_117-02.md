@@ -1,3 +1,20 @@
+## LVE-2026-12-02-762 — RAWAEA security, deployment and procurement evidence refresh
+
+- Report762: `doc/Draft/Reprots/Report762_DAILY_CTO_RAWAEA_SECURITY_DEPLOYMENT_RUNTIME_AND_PROCUREMENT_REVALIDATION_20261202.md`; commit `b9ff68ec8dfcaea48ce7ed8cdb72b5207b30a85c`; blob `96c0ec6c8cff3215c32a1aa59b4c00a602eeb57c`.
+- CURRENT_STATE is now pinned at LVE762: commit `a8310a218359b348c6282a4d5cd8249a61a2d8a8`; blob `e5934a4515981385f676d9479abb2e5735e8676d`. Permanent constitution remains blob `3a6b1e220af8509e314e94df76563bbc6f84910d`.
+- Operational `erp-frontend/main` remains `095a344e20cafd768c88353c33ceecbc764a6cc4`; no new company-1 source diff. CountFlow/company-2 remains outside RAWAEA scope.
+- SMART ERP remains ACTIVE_HEALTHY, 800 migrations/latest `20261119010201`, 100 Edge Functions, 190/190 public base tables with RLS. P0 role_permissions and categories remain OPEN; neither Change Set is approved or applied.
+- role_permissions still has PUBLIC ALL/true, direct anon/authenticated CRUD and permission-profile consumers; save-role v9 does not write that table and is not tracked in Git main. categories still has PUBLIC ALL/true, direct CRUD, 34 linked items, ON DELETE SET NULL FK, unscoped category reads in order-taker/telesales, and no Realtime publication; save-category v6 is not tracked in Git main.
+- Default ACL remains broad for future tables created by supabase_admin, including TRUNCATE for anon/authenticated. No ACL change.
+- Parent/Core source hashes remain main `00456494...`, core `2b2211a3...`, Buyer `387a26c9...`. Parent API helper produces distinct Idempotency-Key header and Body operation_id values when no explicit ID is supplied; Parent invoice retry can receive a new operation ID each attempt. Buyer-specific PO invoice path remains distinct from Parent generic Draft path.
+- Core RW_Realtime remains INSERT/UPDATE only with 60s default reconciliation (15s minimum); Parent has 13 direct channel constructions. categories/role_permissions are not in the Realtime publication. No event delivery or latency proof.
+- Cloudflare check-runs on HEAD 095a344 (2026-11-20): rawaea-erp success; warehouse-supervisor, rawaea-store and erp-frontend failed. Artifact bytes/alias parity remain UNKNOWN. Logs 24h: 104 records, 40 HTTP 200, 3 HTTP 401, 1 HTTP 201, 1 HTTP 304, 1 WebSocket 101, no 5xx in sampled edge logs; two Postgres errors were audit-query failures.
+- Selected purchase/inventory/custody rows remain unchanged through latest timestamps 2026-11-16; stock_vouchers=0. No business writes, QA fixtures, postings, DDL/DML/ACL/RLS, Edge/Pages deploy, or E2E were performed.
+- Branch protection metadata: protected=false and no rulesets for both main branches. Benchmark, forecast accuracy, persona journeys, field UX, authenticated Browser E2E and deployment byte parity remain UNKNOWN/UNVERIFIED.
+- Readiness is READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for CS-748-P0-A until explicit owner approval of that exact SQL. CS-758-P0-B, Default ACL, voucher authorization, Parent idempotency and AP/GRNI remain separate work items.
+
+---
+
 ## LVE-2026-11-08-644 — Employee Cash Custody UI Integration & Runtime Correction
 - Report644: doc/Draft/Reprots/Report644_EMPLOYEE_CUSTODY_UI_INTEGRATION_AND_RUNTIME_GAP_REVIEW_20261108.md.
 - Revalidated integration commit 180d318d3be8d095daab557207d037aa87147267 across main.html, core.js, buyer.html and driver.html. Added surgical race correction commit 68de9bfb6213d6ac7f975bff0aea76e14a1f874d to Parent Finance and Driver only.
