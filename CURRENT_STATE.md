@@ -3123,3 +3123,37 @@ LAST VERIFIED EVENT — LVE-2026-11-29-759
 - Branch API confirms protected=false and no rulesets for both operational and governance main branches.
 - No DDL/DML/ACL/RLS writes, business RPC, source patch, Edge/Cloudflare deployment, QA fixtures, committed posting, stock/cash/journal/ledger/custody change, or E2E was performed.
 - Readiness: READY WITH LIMITATIONS for read-only investigation/documentation; BLOCKED for CS-748-P0-A and other changes requiring specific owner approval. The single next step remains owner approve/reject of exact CS-748-P0-A; do not bundle categories/default ACL/vouchers/AP-GRNI.
+
+
+---
+
+## LVE-2026-12-04-763 — Daily CTO security, Realtime and continuity revalidation
+
+**Date:** 2026-12-04 (Africa/Cairo)  
+**Report:** `doc/Draft/Reprots/Report763_DAILY_CTO_RAWAEA_SECURITY_REALTIME_CONTINUITY_20261204.md`  
+**Report commit:** `18228f55d9645b0fed40452e07ca4f747bf1bb52`  
+**Previous verified event:** LVE-2026-12-02-762  
+**CURRENT_STATE source blob before this append:** `e5934a4515981385f676d9479abb2e5735e8676d`  
+**Permanent constitution:** main, SHA `3a6b1e220af8509e314e94df76563bbc6f84910d`, read fully.
+
+### LAST VERIFIED EVENT
+- CURRENT_STATE was fetched first; constitution followed immediately and was read in full. Report762 and Report761 were restored; claims were revalidated against current sources.
+- Operational `erp-frontend/main` HEAD remains `095a344e20cafd768c88353c33ceecbc764a6cc4`. Compare from `b48e384319436e22a2464b6d3749c3e0069f7b14` shows one commit/one file only: `companies/company-2/Counting/CURRENT_STATE.md`; no RAWAEA company-1 code diff. CountFlow remains independent and out of scope.
+- Current Parent blob: `00456494de918b36fc6792bef302319a9f65605d`; Core blob: `2b2211a3f95049042e27a7b2ecbab3640a584942`, path `companies/company-1/core.js`.
+- SMART ERP `fiilmooggumokxanwiyx` is ACTIVE_HEALTHY, PostgreSQL 17.6.1.121. Read-only catalog snapshot: 190 public base tables, RLS 190/190, FORCE RLS 11, 800 migrations/latest `20261119010201`.
+- `role_permissions` and `categories` remain P0 open: both have PUBLIC ALL policy with USING/WITH CHECK true; anon and authenticated have direct SELECT/INSERT/UPDATE/DELETE. Rows: role_permissions=21/3 role IDs; categories=5/1 company. No DML, exploitation or ACL/RLS write occurred.
+- Current Realtime publication count is 100 tables. Selected operational tables (items, purchase_orders, purchase_invoices, receiving, stock_branches, inventory_log, journal_entries) are published; categories and role_permissions are not.
+- **CONFLICT:** Report762 (2026-12-02) stated publication=165; today's direct catalog count is 100. Cause not established. Do not infer that 65 tables were removed until dated table lists and query scope are compared.
+- Current Security Advisor (observed 2026-12-04T19:48:34Z): 24 RLS/no-policy INFO; one SECURITY DEFINER view ERROR (`public.v_finance_employee_directory`); four anon SECURITY DEFINER WARN; 142 authenticated SECURITY DEFINER WARN; one leaked-password protection WARN.
+- Current Performance Advisor (2026-12-04T19:48:35Z): 251 unindexed FKs INFO, 66 auth_rls_initplan WARN, 119 unused indexes INFO, 18 multiple permissive policies WARN, 8 duplicate indexes WARN. Health Advisor empty.
+- Edge inventory: 100 ACTIVE; relevant versions include save-role v9, save-category v6, save-purchase-order v44, receive-purchase v18, stock voucher create v14/send v20/receive v22/complete v4/cancel v4.
+- Last 24h logs query (2026-12-03T19:47Z–2026-12-04T19:47Z) returned only 9 postgres records, latest 18:56:00Z; sparse sample, not health proof.
+- No source, Production, ACL/RLS, RPC business write, Edge deploy, Cloudflare deploy, QA fixture, stock/cash/journal/ledger effect, browser E2E or Realtime delivery test occurred.
+- Readiness: READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for all production-affecting changes pending exact owner approvals. No project-wide readiness claim.
+
+### Next checkpoint
+1. Keep CS-748-P0-A as the single first owner decision; no bundling with categories/default ACL/security-definer/realtime.
+2. Prepare/obtain a separate owner decision for CS-758-P0-B after exact consumer/FK impact review.
+3. Investigate the 165-vs-100 publication discrepancy by comparing full dated publication table lists and migration history.
+4. Review `v_finance_employee_directory` definition, grants, callers and tenant scope before proposing any change.
+5. Do not run DML, business RPC, effectful QA or deployments without the exact approval and rollback/cleanup evidence.
