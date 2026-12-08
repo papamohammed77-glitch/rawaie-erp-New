@@ -1197,8 +1197,7 @@ A surgical UI-only change was committed to operational `papamohammed77-glitch/er
 - Inline JavaScript syntax parse: PASS.
 - Synthetic Today and Notifications rendering: PASS.
 - Company scoping for all seven procurement queries: PASS.
-- Current-user email filter for notifications: PASS.
-- 13/13 navigation IDs, allowlist entries and renderer mappings: PASS.
+- Current-user email filter for notifications: PASS.- 13/13 navigation IDs, allowlist entries and renderer mappings: PASS.
 - Direct database write calls in supervisor source: 0; the one existing PO approval API call remains unchanged.
 - Authenticated supervisor browser E2E: **NOT RUN** (available browser access is read-only and the open ERP tab is at Parent sign-in).
 - Cloudflare Production deployment for commit `11f49dc`: **UNVERIFIED**; visible dashboard snapshot is stale and identifies previous commit `4240285`.
@@ -2397,8 +2396,7 @@ No test receipt, voucher, return completion, stock movement, reservation, ledger
 - Warehouse Hub tabs audited: اليوم، العمليات، الأذونات، حسابي.
 - Six operational workspaces audited: Receiver, Picker, Loader, Returns, Unloader, Counter.
 - Seven top-level manual voucher actions now exposed: Transfer, TransferReceive, DirectSale, DirectReturn, SupplierReturn, Scrap, Adjustment. Internal BranchReceipt request remains in the voucher module with fixed destination to the user's branch.
-- Counter hub remains an enhanced session-based implementation with branch/vehicle/general counts; its finalization uses the central `inventory_count_engine`.
-- Cloudflare Pages project `rawaea-erp` deployed successfully on the HEAD above; Preview: https://968ae7b4.rawaea-erp.pages.dev. This does not by itself verify the Production alias or authenticated runtime.
+- Counter hub remains an enhanced session-based implementation with branch/vehicle/general counts; its finalization uses the central `inventory_count_engine`.- Cloudflare Pages project `rawaea-erp` deployed successfully on the HEAD above; Preview: https://968ae7b4.rawaea-erp.pages.dev. This does not by itself verify the Production alias or authenticated runtime.
 
 ### Implemented fixes
 - Added Scrap and Adjustment cards to the Hub; both use the existing central adjustment engine.
@@ -3157,3 +3155,33 @@ LAST VERIFIED EVENT — LVE-2026-11-29-759
 3. Investigate the 165-vs-100 publication discrepancy by comparing full dated publication table lists and migration history.
 4. Review `v_finance_employee_directory` definition, grants, callers and tenant scope before proposing any change.
 5. Do not run DML, business RPC, effectful QA or deployments without the exact approval and rollback/cleanup evidence.
+
+---
+
+## LVE-2026-12-08-764 — Daily CTO P0 permission and Security Definer revalidation
+
+**Date:** 2026-12-08 21:37 Africa/Cairo  
+**Report:** `doc/Draft/Reprots/Report764_DAILY_CTO_RAWAEA_P0_PERMISSION_AND_SECURITY_DEFINER_REVALIDATION_20261208.md`  
+**Report commit:** `dee6254819209f5c3130c01bb70dc1a5d57f4012`  
+**Previous verified event:** LVE-2026-12-04-763  
+**CURRENT_STATE source blob before this pin:** `c0425eeabc24260651ccfc8e7360ff018b655c1c`  
+**Permanent Constitution:** main, SHA `3a6b1e220af8509e314e94df76563bbc6f84910d`, read in full.
+
+### LAST VERIFIED EVENT
+- CURRENT_STATE was fetched first, then the permanent constitution in full. Report763 was restored and audited against live sources.
+- Operational `erp-frontend/main` HEAD remains `095a344e20cafd768c88353c33ceecbc764a6cc4`. Compare from `b48e384319436e22a2464b6d3749c3e0069f7b14` shows one commit/one file only: `companies/company-2/Counting/CURRENT_STATE.md`; no company-1 diff. CountFlow remains separate and excluded.
+- Parent blob `00456494de918b36fc6792bef302319a9f65605d` (1,935,680 characters) and Core blob `2b2211a3f95049042e27a7b2ecbab3640a584942` (53,676 characters) were re-fetched; identities match LVE-763.
+- SMART ERP `fiilmooggumokxanwiyx` is ACTIVE_HEALTHY, PostgreSQL 17.6.1.121. 190 public base tables, RLS 190/190, FORCE RLS 11, migrations 800/latest `20261119010201`, Edge Functions 100 ACTIVE.
+- `role_permissions` and `categories` still have PUBLIC ALL policies USING/WITH CHECK true and direct anon/authenticated DML grants. No data or ACL/RLS changes were made.
+- Realtime publication count is 100. The Report762 value 165 remains CONFLICT; cause not established.
+- Security Advisor currently reports one Critical SECURITY DEFINER view: `public.v_finance_employee_directory`. Direct catalog inspection: owner postgres, `security_barrier=true`, no `security_invoker=true`; SELECT granted to authenticated, not anon. Definition includes company and permission/auth_id filters. No cross-tenant runtime test was performed; exploitability remains UNKNOWN.
+- Logs for 2026-12-07T19:37Z–2026-12-08T19:37Z returned 14 postgres records only, latest 2026-12-08T19:26:05Z; sparse sample, not health proof.
+- No DDL/DML/ACL/RLS, business RPC, Edge deploy, Cloudflare deploy, QA fixture, browser E2E, committed posting, or stock/cash/journal/ledger effect occurred.
+
+### Next checkpoint
+1. Keep CS-748-P0-A as the single first owner decision; do not bundle categories, SECURITY DEFINER view, Realtime, or default ACL.
+2. Prepare a separate view-security review covering callers, users RLS, helper-function semantics, grants, and tenant-negative tests before proposing any view change.
+3. Keep CS-758-P0-B separate; preserve the 165-vs-100 publication conflict until table lists are compared.
+4. No production-affecting action without exact owner approval and rollback/verification plan.
+
+**Readiness:** READY WITH LIMITATIONS for read-only audit/documentation; BLOCKED for role_permissions/categories/view/ACL/RLS changes, deployments, and effectful QA. No project-wide readiness claim.
